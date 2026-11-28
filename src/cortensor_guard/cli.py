@@ -211,12 +211,23 @@ def cmd_demo(args: argparse.Namespace) -> int:
             live_info["live"]["called"] = True
             live_info["live"]["receipt"] = blocked.to_dict()
             live_info["live"]["status"] = blocked.status
-    else:
-        live_info["live"]["status"] = (
-            "configured (not called; pass --live-demo)"
-            if live_config.resolved_key()
-            else "blocked (CORTENSOR_API_KEY missing)"
+    elif not live_config.resolved_key():
+        # Fail closed without touching the network: this is a real receipt
+        # proving the live path refuses to invent a result without credentials.
+        engine = _engine(
+            CortensorClient(live_config),
+            build_judge(args.judge),
+            budget=args.budget,
+            runs_dir=args.runs_dir,
+            require_judge=args.require_judge,
         )
+        blocked = engine.run(
+            tasks["invoice-extract"], scenario="success", save=not args.no_save
+        )
+        live_info["live"]["receipt"] = blocked.to_dict()
+        live_info["live"]["status"] = blocked.status
+    else:
+        live_info["live"]["status"] = "configured (not called; pass --live-demo)"
     output_lines.append(
         json.dumps(live_info, separators=(",", ":"), ensure_ascii=False)
         if not args.pretty

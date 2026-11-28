@@ -50,13 +50,15 @@ def test_demo_prints_four_receipts(tmp_path):
     assert escalation["receipt"]["final_model"] == "gemma3:27b-gpu"
     assert switch["live"]["called"] is False
     assert switch["live"]["has_api_key"] is False
+    assert switch["live"]["receipt"]["status"] == "blocked"
+    assert "CORTENSOR_API_KEY" in switch["live"]["receipt"]["error"]
 
 
 def test_demo_saves_receipts(tmp_path):
     result = _run("demo", "--judge", "mock", "--runs-dir", str(tmp_path))
     assert result.returncode == 0, result.stderr
     files = list(tmp_path.glob("rcpt_*.json"))
-    assert len(files) == 3
+    assert len(files) == 4
     assert (tmp_path / "receipts.jsonl").exists()
 
 
