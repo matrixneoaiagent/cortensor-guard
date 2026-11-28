@@ -484,6 +484,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = sub.add_parser("doctor", help="check Python, OpenMinion, Cortensor and mock")
     doctor.add_argument("--offline", action="store_true")
+    doctor.add_argument("--json", action="store_true", help="print JSON (the default)")
     doctor.set_defaults(func=cmd_doctor)
 
     replay = sub.add_parser("replay", help="print a saved receipt")
