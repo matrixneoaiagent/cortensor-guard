@@ -178,7 +178,10 @@ class CortensorClient:
         temperature: float,
         extra_headers: dict[str, str] | None,
     ) -> tuple[str, dict[str, Any], str, Usage | None]:
-        url = f"{self.config.resolved_base_url()}/chat/completions"
+        base = self.config.resolved_base_url()
+        if not base.endswith("/v1"):
+            base = f"{base}/v1"
+        url = f"{base}/chat/completions"
         payload = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
