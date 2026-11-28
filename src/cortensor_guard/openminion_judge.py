@@ -56,7 +56,7 @@ class GuardAgent(Agent):  # type: ignore[misc, valid-type]
     key the runtime already understands.
     """
 
-    allowed_tools: list[str]
+    allowed_tools: list[str] = []
 
     def _build_payload(self, message: str, **kwargs: Any) -> dict[str, Any]:
         payload = super()._build_payload(message, **kwargs)
