@@ -21,7 +21,7 @@ and what was verified independently.
 
 ## What was verified by execution, not by the model
 
-- `pytest -q` → **37 passed** in this environment.
+- `pytest -q` → **38 passed** in this environment.
 - `python -m cortensor_guard demo` → four JSON envelopes: success, retry,
   escalation, mock-vs-live.
 - `python -m cortensor_guard doctor` → Python 3.13.18, OpenMinion 0.1.24,

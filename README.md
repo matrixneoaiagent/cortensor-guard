@@ -43,7 +43,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest -q                 # 37 tests in this environment
+pytest -q                 # 38 tests in this environment
 python -m cortensor_guard demo
 ```
 
@@ -318,7 +318,7 @@ attempt once `budget_usd` is reached.
 
 ```bash
 pytest -q
-# 37 passed
+# 38 passed
 ```
 
 Coverage:
@@ -369,7 +369,7 @@ src/cortensor_guard/
   web.py               stdlib web UI
   static/index.html    run log + metrics UI
 tasks/                 three verifiable task fixtures
-test/                  37 offline tests
+test/                  38 offline tests
 scripts/run_demo.sh    one-command demo
 .openminion/agents.example.json
 ```

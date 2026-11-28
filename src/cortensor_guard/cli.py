@@ -117,6 +117,16 @@ def cmd_run(args: argparse.Namespace) -> int:
         config.escalation_model = args.escalation_model
     if args.session_id is not None:
         config.session_id = args.session_id
+    if config.mode != "mock":
+        # Task fixtures use direct-router model names. Portal uses aliases
+        # such as oss-20b / oss-120b, so live runs take the configured names.
+        task.primary_model = config.model
+        task.escalation_model = config.escalation_model
+    else:
+        if args.model:
+            task.primary_model = args.model
+        if args.escalation_model:
+            task.escalation_model = args.escalation_model
     judge = build_judge(args.judge)
     with mock_client_if_needed(config) as (client, _server):
         engine = _engine(

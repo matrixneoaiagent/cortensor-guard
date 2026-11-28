@@ -34,7 +34,7 @@ rough edges.
 
 | Criterion (weight) | How this entry addresses it |
 |---|---|
-| Working functionality and useful outcome (25%) | `python -m cortensor_guard demo` runs three real workflows end-to-end; 37 offline tests; web UI + receipts |
+| Working functionality and useful outcome (25%) | `python -m cortensor_guard demo` runs three real workflows end-to-end; 38 offline tests; web UI + receipts |
 | Meaningful OpenMinion SDK usage (20%) | `Agent`, `@tool(min_scope="READ_ONLY")`, `output_type` structured validation, sessions, `subagent`, run diagnostics; native Cortensor provider profiles |
 | Reproducibility and demo quality (20%) | one-command demo, fixture tasks, mock server, deterministic tests, 2–3 min video shot list, no secrets |
 | Building-block findings and improvement feedback (25%) | `BUILDING_BLOCKS.md`: 6 reproducible rough edges, including `forced_tools` not forcing and the 18k-char prompt / 16k provider limit |
@@ -73,7 +73,7 @@ the form has exactly these labels.
 > bounded repair prompt, retries, and escalates to a stronger model. Every run
 > produces a SHA-256 receipt with each attempt, candidate, validator check,
 > judge verdict, token count, latency and a labelled cost estimate. The repo
-> includes a CLI, a run-log web UI, 37 offline tests, and a faithful local mock
+> includes a CLI, a run-log web UI, 38 offline tests, and a faithful local mock
 > of the documented Cortensor Portal/router shapes so the demo works without a
 > key. Live mode uses `CORTENSOR_API_KEY` and refuses to fake a result when the
 > key is missing. Building-block findings include a 16k-character provider
@@ -103,7 +103,7 @@ the form has exactly these labels.
 > `CORTENSOR_API_KEY`, and returns a `blocked` receipt instead of inventing a
 > live result. The OpenMinion judge can run on a public OpenAI-compatible
 > endpoint, local Ollama, or the native Cortensor Portal/router providers. The
-> repo includes 37 offline tests, a CLI, a web UI with a run log and metrics,
+> repo includes 38 offline tests, a CLI, a web UI with a run log and metrics,
 > and a `BUILDING_BLOCKS.md` report with reproducible findings.
 
 ---
@@ -154,7 +154,7 @@ keep the retry/escalation receipts. The most important evidence is the
 
 ### Pre-record checklist
 
-- [ ] `pytest -q` shows 37 passed.
+- [ ] `pytest -q` shows 38 passed.
 - [ ] `python -m cortensor_guard demo` exits 0 and prints four envelopes.
 - [ ] `python -m cortensor_guard serve` opens on loopback and shows metrics.
 - [ ] `.openminion/agents.json` exists and `--judge openminion` works.
@@ -196,7 +196,7 @@ semantic judge → retry → escalation → hash-signed receipt.
 - Repo: <public URL>
 - Video: <public URL>
 - OpenMinion 0.1.24 (pinned)
-- 37 offline tests; mock Cortensor by default; live mode fails closed without
+- 38 offline tests; mock Cortensor by default; live mode fails closed without
   CORTENSOR_API_KEY
 - Building Blocks Tested / What We Learned: BUILDING_BLOCKS.md
 

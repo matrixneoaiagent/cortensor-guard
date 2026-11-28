@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from cortensor_guard.cortensor import CortensorClient, CortensorConfig, CortensorError
+from cortensor_guard.cortensor import (
+    CortensorClient,
+    CortensorConfig,
+    CortensorError,
+    config_from_env,
+)
 from cortensor_guard.mock_server import MockCortensorServer
 from cortensor_guard.tasks import load_task
 
@@ -126,3 +131,18 @@ def test_mock_scenario_is_deterministic_for_task(server):
         },
     )
     assert '"refund_cents":2910' in response.text.replace(" ", "")
+
+
+def test_live_defaults_use_documented_model_names(monkeypatch):
+    monkeypatch.delenv("CORTENSOR_MODEL", raising=False)
+    monkeypatch.delenv("CORTENSOR_ESCALATION_MODEL", raising=False)
+    monkeypatch.delenv("CORTENSOR_BASE_URL", raising=False)
+    monkeypatch.delenv("CORTENSOR_ROUTER_URL", raising=False)
+
+    portal = config_from_env("portal")
+    assert portal.model == "oss-20b"
+    assert portal.escalation_model == "oss-120b"
+
+    router = config_from_env("router")
+    assert router.model == "qwen3:8b-gpu"
+    assert router.escalation_model == "gemma3:27b-gpu"

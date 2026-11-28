@@ -107,15 +107,20 @@ def config_from_env(mode: str | None = None) -> CortensorConfig:
         ).strip()
     elif resolved_mode == "mock":
         base_url = os.environ.get("GUARD_MOCK_URL", "").strip()
+    default_model = "oss-20b" if resolved_mode == "portal" else "qwen3:8b-gpu"
+    default_escalation = (
+        "oss-120b" if resolved_mode == "portal" else "gemma3:27b-gpu"
+    )
     return CortensorConfig(
         mode=resolved_mode,
         base_url=base_url,
         api_key=os.environ.get("CORTENSOR_API_KEY", "").strip(),
         session_id=int(os.environ.get("CORTENSOR_SESSION_ID", "68") or 68),
-        model=os.environ.get("CORTENSOR_MODEL", "oss-20b").strip() or "oss-20b",
+        model=os.environ.get("CORTENSOR_MODEL", default_model).strip()
+        or default_model,
         escalation_model=(
-            os.environ.get("CORTENSOR_ESCALATION_MODEL", "oss-120b").strip()
-            or "oss-120b"
+            os.environ.get("CORTENSOR_ESCALATION_MODEL", default_escalation).strip()
+            or default_escalation
         ),
         timeout_seconds=int(os.environ.get("CORTENSOR_TIMEOUT_SECONDS", "120") or 120),
     )
