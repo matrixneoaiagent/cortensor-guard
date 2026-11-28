@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortensor Guard — verifiable inference router</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #121722;
+    --panel-2: #0e1320;
+    --line: #243049;
+    --text: #e8edf7;
+    --muted: #8d9ab3;
+    --accent: #6ee7b7;
+    --accent-2: #60a5fa;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #16233b 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #1b2a24 0%, transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 22px 28px 14px; border-bottom: 1px solid var(--line);
+    background: rgba(11,13,18,.65); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: conic-gradient(from 210deg, var(--accent), var(--accent-2), #a78bfa, var(--accent));
+    box-shadow: 0 0 28px rgba(110,231,183,.25);
+  }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .badges { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .badge {
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px;
+    font: 11px/1 var(--mono); color: var(--muted); background: var(--panel-2);
+    text-transform: uppercase; letter-spacing: .6px;
+  }
+  .badge.mock { color: var(--warn); border-color: #4a3a15; background: #1d1809; }
+  .badge.live { color: var(--accent); border-color: #1d4b3a; background: #0c1f18; }
+  .badge.judge { color: var(--accent-2); border-color: #1e3a60; background: #0c1728; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 60px; }
+  .metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  .metric .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; }
+  .metric .v { font: 22px/1.2 var(--mono); margin-top: 6px; color: var(--text); }
+  .metric .v.accent { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+  .panel {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .panel h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); margin: 0; padding: 13px 16px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tasks { padding: 10px; display: grid; gap: 8px; }
+  .task {
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    background: #0c111b; cursor: pointer; transition: border-color .15s, transform .15s;
+  }
+  .task:hover { border-color: #35507a; transform: translateY(-1px); }
+  .task .t { font-weight: 600; font-size: 13px; }
+  .task .m { color: var(--muted); font: 11px/1.5 var(--mono); margin-top: 5px; }
+  .task .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip {
+    font: 10px/1 var(--mono); color: var(--muted); border: 1px solid var(--line);
+    border-radius: 6px; padding: 3px 6px; background: #0a0f18;
+  }
+  .runbtn {
+    margin-top: 9px; width: 100%; border: 1px solid #2b5c48; background: #0e2a20;
+    color: var(--accent); border-radius: 8px; padding: 7px 10px; cursor: pointer;
+    font: 12px/1 var(--mono); letter-spacing: .3px;
+  }
+  .runbtn:hover { background: #123a2b; }
+  .runbtn:disabled { opacity: .5; cursor: wait; }
+  .tablewrap { max-height: 320px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #1b2538; font-size: 12px; }
+  th { color: var(--muted); font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; position: sticky; top: 0; background: var(--panel); }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #101827; }
+  .pill { font: 10px/1 var(--mono); padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); }
+  .pill.success { color: var(--accent); border-color: #1d4b3a; background: #0c1f18; }
+  .pill.failed { color: var(--bad); border-color: #4a1d28; background: #1f0c11; }
+  .pill.blocked, .pill.budget_exceeded { color: var(--warn); border-color: #4a3a15; background: #1d1809; }
+  .detail { padding: 14px 16px; }
+  .detail.empty { color: var(--muted); font: 12px/1.6 var(--mono); padding: 22px 16px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin-bottom: 10px; }
+  .kv .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .kv .v { font: 12px/1.5 var(--mono); word-break: break-word; }
+  details { border-top: 1px solid var(--line); padding: 10px 0 0; margin-top: 8px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre {
+    background: #080c14; border: 1px solid #1b2538; border-radius: 8px;
+    padding: 12px; overflow: auto; max-height: 360px; font: 11px/1.55 var(--mono);
+    color: #c8d5ea;
+  }
+  .attempt { border: 1px solid #1b2538; border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: #0a0f18; }
+  .attempt .h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .attempt .h .n { font: 11px/1 var(--mono); color: var(--accent-2); }
+  .attempt .err { color: var(--bad); font: 11px/1.5 var(--mono); margin-top: 6px; white-space: pre-wrap; }
+  .attempt .ok { color: var(--accent); font: 11px/1.5 var(--mono); margin-top: 6px; }
+  .foot { color: var(--muted); font-size: 11px; margin-top: 18px; line-height: 1.7; }
+  .foot code { color: #b9c8e2; }
+  @media (max-width: 1000px) {
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <h1>Cortensor Guard</h1>
+      <div class="sub">Verifiable inference routing · deterministic checks → semantic judge → retry / escalation</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge mock" id="modeBadge">MODE …</span>
+    <span class="badge judge" id="judgeBadge">JUDGE …</span>
+    <span class="badge" id="endpointBadge">…</span>
+  </div>
+</header>
+<main>
+  <section class="metrics" aria-label="Run metrics">
+    <div class="metric"><div class="k">Runs</div><div class="v" id="mRuns">0</div></div>
+    <div class="metric"><div class="k">Success rate</div><div class="v accent" id="mRate">0%</div></div>
+    <div class="metric"><div class="k">Retried</div><div class="v" id="mRetried">0</div></div>
+    <div class="metric"><div class="k">Escalated</div><div class="v" id="mEscalated">0</div></div>
+    <div class="metric"><div class="k">Avg latency</div><div class="v" id="mLatency">0 ms</div></div>
+    <div class="metric"><div class="k">Est. cost</div><div class="v" id="mCost">$0</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Tasks <span class="chip" id="taskCount">0</span></h2>
+      <div class="tasks" id="tasks"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Run log <span class="chip" id="runCount">0</span></h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>When</th><th>Task</th><th>Status</th><th>Att.</th><th>Model</th><th>ms</th><th>Est. $</th></tr></thead>
+          <tbody id="runs"><tr><td colspan="7" style="color:var(--muted)">No runs yet. Pick a task on the left.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="detail empty" id="detail">Select a run to inspect its receipt. Every run stores the prompt, candidate, validator checks, judge verdict, cost and hash.</div>
+    </section>
+  </div>
+
+  <p class="foot">
+    Default mode is <code>mock</code>: a local HTTP server implements the documented Cortensor router/Portal shapes.
+    Live mode requires <code>CORTENSOR_API_KEY</code>; the UI refuses to invent live results.
+    Cost is a labelled local estimate, not a Cortensor bill. See <code>README.md</code> for endpoint and doc citations.
+  </p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt = (n) => new Intl.NumberFormat().format(n ?? 0);
+const money = (n) => "$" + Number(n ?? 0).toFixed(6);
+let selected = null;
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+async function refresh() {
+  try {
+    const [health, tasks, metrics, runs] = await Promise.all([
+      api('/api/health'), api('/api/tasks'), api('/api/metrics'), api('/api/receipts')
+    ]);
+    $('modeBadge').textContent = 'MODE ' + health.mode.toUpperCase();
+    $('modeBadge').className = 'badge ' + (health.mode === 'mock' ? 'mock' : 'live');
+    $('judgeBadge').textContent = 'JUDGE ' + health.judge.toUpperCase();
+    $('endpointBadge').textContent = health.endpoint.replace(/^https?:\/\//, '');
+    $('mRuns').textContent = fmt(metrics.runs);
+    $('mRate').textContent = Math.round((metrics.success_rate || 0) * 100) + '%';
+    $('mRetried').textContent = fmt(metrics.retried);
+    $('mEscalated').textContent = fmt(metrics.escalated);
+    $('mLatency').textContent = fmt(metrics.avg_duration_ms) + ' ms';
+    $('mCost').textContent = money(metrics.total_cost_usd);
+    $('taskCount').textContent = tasks.length;
+    $('runCount').textContent = runs.length;
+    renderTasks(tasks);
+    renderRuns(runs);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function renderTasks(tasks) {
+  const root = $('tasks');
+  if (root.dataset.count === String(tasks.length) && root.children.length) return;
+  root.dataset.count = String(tasks.length);
+  root.innerHTML = tasks.map((task) => `
+    <div class="task">
+      <div class="t">${esc(task.title)}</div>
+      <div class="m">${esc(task.id)} · scenario=${esc(task.mock_scenario)}</div>
+      <div class="row">
+        <span class="chip">primary ${esc(task.primary_model)}</span>
+        <span class="chip">escalate ${esc(task.escalation_model)}</span>
+        ${(task.tags || []).map((tag) => `<span class="chip">${esc(tag)}</span>`).join('')}
+      </div>
+      <button class="runbtn" data-task="${esc(task.id)}">Run guarded task →</button>
+    </div>
+  `).join('');
+  root.querySelectorAll('button[data-task]').forEach((button) => {
+    button.addEventListener('click', () => runTask(button));
+  });
+}
+
+function renderRuns(runs) {
+  const body = $('runs');
+  if (!runs.length) {
+    body.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No runs yet. Pick a task on the left.</td></tr>';
+    return;
+  }
+  body.innerHTML = runs.map((run) => `
+    <tr class="row" data-id="${esc(run.receipt_id)}">
+      <td>${esc((run.created_at || '').slice(11, 19))}</td>
+      <td>${esc(run.task_id)}</td>
+      <td><span class="pill ${esc(run.status)}">${esc(run.status)}</span></td>
+      <td>${esc(run.attempts)}</td>
+      <td>${esc(run.escalated ? 'escalated' : 'primary')}</td>
+      <td>${fmt(run.duration_ms)}</td>
+      <td>${money(run.cost_usd)}</td>
+    </tr>
+  `).join('');
+  body.querySelectorAll('tr[data-id]').forEach((row) => {
+    row.addEventListener('click', () => showReceipt(row.dataset.id));
+  });
+}
+
+async function showReceipt(id) {
+  const receipt = await api('/api/receipts/' + encodeURIComponent(id));
+  selected = receipt;
+  const attempts = (receipt.attempts || []).map((attempt) => {
+    const validation = attempt.validation;
+    const judge = attempt.judge;
+    const err = attempt.error ? `<div class="err">${esc(attempt.error)}</div>` : '';
+    const checks = validation && validation.checks
+      ? validation.checks.filter((c) => !c.passed).map((c) => `<div class="err">✗ ${esc(c.name)} ${esc(c.detail)}</div>`).join('')
+      : '';
+    const ok = validation && validation.passed
+      ? `<div class="ok">✓ deterministic checks passed${judge ? ' · judge=' + esc(judge.status) : ''}</div>` : '';
+    return `
+      <div class="attempt">
+        <div class="h">
+          <span class="n">#${esc(attempt.number)}</span>
+          <span class="chip">${esc(attempt.phase)}</span>
+          <span class="chip">${esc(attempt.model)}</span>
+          <span class="chip">${fmt(attempt.latency_ms)} ms</span>
+          <span class="chip">${fmt(attempt.usage?.total_tokens || 0)} tok</span>
+          <span class="chip">${money(attempt.cost_usd)}</span>
+        </div>
+        ${ok}${err}${checks}
+        <details><summary>candidate text</summary><pre>${esc(attempt.response_text)}</pre></details>
+        <details><summary>repair prompt</summary><pre>${esc(attempt.prompt)}</pre></details>
+      </div>`;
+  }).join('');
+  $('detail').className = 'detail';
+  $('detail').innerHTML = `
+    <div class="kv">
+      <div class="k">Receipt</div><div class="v">${esc(receipt.receipt_id)}</div>
+      <div class="k">Status</div><div class="v"><span class="pill ${esc(receipt.status)}">${esc(receipt.status)}</span> · recovered_by=${esc(receipt.recovered_by || 'n/a')}</div>
+      <div class="k">Task</div><div class="v">${esc(receipt.task_id)} — ${esc(receipt.task_title)}</div>
+      <div class="k">Final model</div><div class="v">${esc(receipt.final_model || 'n/a')}</div>
+      <div class="k">Duration</div><div class="v">${fmt(receipt.duration_ms)} ms · ${fmt(receipt.total_tokens)} tokens · ${money(receipt.total_cost_usd)} estimated</div>
+      <div class="k">Judge</div><div class="v">${esc(receipt.judge_provider)}</div>
+      <div class="k">Hash</div><div class="v">${esc(receipt.receipt_hash).slice(0, 32)}…</div>
+    </div>
+    ${attempts || '<div class="empty">No attempts recorded.</div>'}
+    <details><summary>full receipt JSON</summary><pre>${esc(JSON.stringify(receipt, null, 2))}</pre></details>
+  `;
+}
+
+async function runTask(button) {
+  const task = button.dataset.task;
+  const old = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Running…';
+  try {
+    const receipt = await api('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task_id: task })
+    });
+    await refresh();
+    await showReceipt(receipt.receipt_id);
+  } catch (err) {
+    alert('Run failed: ' + err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = old;
+  }
+}
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

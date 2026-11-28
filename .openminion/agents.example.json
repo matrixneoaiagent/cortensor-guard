@@ -1,0 +1,114 @@
+{
+  "agents": {
+    "guard-judge": {
+      "name": "guard-judge",
+      "default_channel": "console",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "model": "openai",
+        "base_url": "https://text.pollinations.ai/openai",
+        "api_key": "pollinations-anonymous",
+        "temperature": 0.0,
+        "timeout_seconds": 120,
+        "max_tokens": 512
+      },
+      "system_prompt": "You are a strict validation judge. Return only the requested structured verdict."
+    },
+    "guard-judge-ollama": {
+      "name": "guard-judge-ollama",
+      "default_channel": "console",
+      "provider": "ollama",
+      "provider_config_overrides": {
+        "model": "qwen2.5:1.5b",
+        "base_url": "http://127.0.0.1:11434",
+        "temperature": 0.0,
+        "timeout_seconds": 300,
+        "tool_call_strategy": "fallback"
+      },
+      "system_prompt": "You are a strict validation judge. Return only the requested structured verdict."
+    },
+    "guard-judge-cortensor": {
+      "name": "guard-judge-cortensor",
+      "default_channel": "console",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "model": "oss-20b",
+        "base_url": "https://api.cortensor.app/v1",
+        "api_key": "",
+        "api_key_env": "CORTENSOR_API_KEY",
+        "temperature": 0.0,
+        "timeout_seconds": 480,
+        "max_tokens": 512
+      },
+      "system_prompt": "You are a strict validation judge running on Cortensor Portal. Return only the requested structured verdict."
+    },
+    "guard-judge-router": {
+      "name": "guard-judge-router",
+      "default_channel": "console",
+      "provider": "cortensor",
+      "provider_config_overrides": {
+        "model": "qwen3:8b-gpu",
+        "base_url": "http://127.0.0.1:5010/api/v3/completions",
+        "api_key_env": "CORTENSOR_API_KEY",
+        "api_mode": "cortensor_completion",
+        "session_id": 68,
+        "timeout_seconds": 300,
+        "max_tokens": 512,
+        "temperature": 0.0
+      },
+      "system_prompt": "You are a strict validation judge running on a Cortensor router. Return only the requested structured verdict."
+    }
+  },
+  "default_agent": "guard-judge",
+  "enabled_channels": ["console"],
+  "channel_authenticity": {
+    "mode": "warn",
+    "trusted_channels": ["console"],
+    "required_channels": [],
+    "allowed_algorithms": ["hmac-sha256"],
+    "max_age_seconds": 300,
+    "secret_env_by_channel": {}
+  },
+  "action_policy": {
+    "mode": "auto",
+    "default_action": "require_confirm",
+    "allow_read_only_without_prompt": true,
+    "rules": []
+  },
+  "runtime": {
+    "memory_enabled": false,
+    "agent_loop_max_steps": 6,
+    "chat_turn_timeout_seconds": 300,
+    "session_context_token_budget": 2000
+  },
+  "providers": {
+    "openai": {
+      "model": "openai",
+      "base_url": "https://text.pollinations.ai/openai",
+      "api_key": "pollinations-anonymous",
+      "temperature": 0.0,
+      "timeout_seconds": 120,
+      "max_tokens": 512,
+      "tool_call_strategy": "fallback"
+    },
+    "ollama": {
+      "model": "qwen2.5:1.5b",
+      "base_url": "http://127.0.0.1:11434",
+      "temperature": 0.0,
+      "timeout_seconds": 300,
+      "tool_call_strategy": "fallback"
+    },
+    "cortensor": {
+      "model": "qwen3:8b-gpu",
+      "base_url": "http://127.0.0.1:5010/api/v3/completions",
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "api_mode": "cortensor_completion",
+      "session_id": 68,
+      "timeout_seconds": 300,
+      "max_tokens": 512,
+      "temperature": 0.0,
+      "tool_call_strategy": "hybrid"
+    }
+  }
+}

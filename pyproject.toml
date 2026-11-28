@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortensor-guard"
+version = "0.1.0"
+description = "Verifiable inference routing for Cortensor: deterministic validation, retry, escalation and auditable receipts, orchestrated by OpenMinion."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Cortensor Guard contributors" }]
+dependencies = [
+  "openminion==0.1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.4.2",
+]
+
+[project.scripts]
+cortensor-guard = "cortensor_guard.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cortensor_guard = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]

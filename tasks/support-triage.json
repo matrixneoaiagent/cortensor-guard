@@ -1,0 +1,44 @@
+{
+  "id": "support-triage",
+  "title": "Triage a billing support ticket",
+  "prompt": "Classify the support ticket as JSON with exactly these keys: category (billing|shipping|technical|account), priority (P0|P1|P2|P3), needs_human (boolean), order_id (string).\n\nTicket: \"My card was charged twice for order 8821. I need a refund today.\"\n\nUse billing for money issues, and set needs_human to true when money is involved. Return only JSON.",
+  "validator": "enum-and-fields",
+  "expected": {
+    "required": ["category", "priority", "needs_human", "order_id"],
+    "enums": {
+      "category": ["billing", "shipping", "technical", "account"],
+      "priority": ["P0", "P1", "P2", "P3"]
+    },
+    "fields": {
+      "category": "billing",
+      "needs_human": true,
+      "order_id": "8821"
+    },
+    "types": {
+      "needs_human": "bool",
+      "order_id": "str"
+    }
+  },
+  "rubric": "A duplicate charge is a billing issue involving money, so category=billing and needs_human=true. The order id must be exactly 8821. Priority should be P1 because money is at risk but there is no safety emergency.",
+  "primary_model": "qwen3:8b-gpu",
+  "escalation_model": "gemma3:27b-gpu",
+  "primary_attempts": 2,
+  "escalation_attempts": 1,
+  "mock_scenario": "retry",
+  "tags": ["classification", "support"],
+  "notes": "The first mock answer routes a money issue to shipping; the repair prompt must correct both category and escalation flag.",
+  "mock": {
+    "success": [
+      "{\"category\":\"billing\",\"priority\":\"P1\",\"needs_human\":true,\"order_id\":\"8821\"}"
+    ],
+    "retry": [
+      "{\"category\":\"shipping\",\"priority\":\"P2\",\"needs_human\":false,\"order_id\":\"8821\"}",
+      "{\"category\":\"billing\",\"priority\":\"P1\",\"needs_human\":true,\"order_id\":\"8821\"}"
+    ],
+    "escalate": [
+      "{\"category\":\"billing\"}",
+      "{\"category\":\"billing\",\"priority\":\"P1\"}",
+      "{\"category\":\"billing\",\"priority\":\"P1\",\"needs_human\":true,\"order_id\":\"8821\"}"
+    ]
+  }
+}

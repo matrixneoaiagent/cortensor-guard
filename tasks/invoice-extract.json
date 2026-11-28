@@ -1,0 +1,44 @@
+{
+  "id": "invoice-extract",
+  "title": "Extract a structured invoice record",
+  "prompt": "Extract the invoice as JSON with exactly these keys: vendor (string), total_cents (integer), currency (string), due_date (YYYY-MM-DD).\n\nInvoice INV-1042 from Northwind Supply. Total: $1,249.50 USD. Due: 2026-12-15.\n\nReturn only JSON.",
+  "validator": "exact-fields",
+  "expected": {
+    "required": ["vendor", "total_cents", "currency", "due_date"],
+    "fields": {
+      "vendor": "Northwind Supply",
+      "total_cents": 124950,
+      "currency": "USD",
+      "due_date": "2026-12-15"
+    },
+    "types": {
+      "vendor": "str",
+      "total_cents": "int",
+      "currency": "str",
+      "due_date": "str"
+    },
+    "forbidden": ["I think", "approximately"]
+  },
+  "rubric": "The record must use the exact vendor, integer cents, ISO currency and ISO date from the prompt. No invented fields or approximations.",
+  "primary_model": "qwen3:8b-gpu",
+  "escalation_model": "gemma3:27b-gpu",
+  "primary_attempts": 2,
+  "escalation_attempts": 1,
+  "mock_scenario": "success",
+  "tags": ["structured-extraction", "finance"],
+  "notes": "A decimal-vs-cents error is the classic failure this catches.",
+  "mock": {
+    "success": [
+      "{\"vendor\":\"Northwind Supply\",\"total_cents\":124950,\"currency\":\"USD\",\"due_date\":\"2026-12-15\"}"
+    ],
+    "retry": [
+      "{\"vendor\":\"Northwind Supply\",\"total_cents\":1249500,\"currency\":\"USD\",\"due_date\":\"2026-12-15\"}",
+      "{\"vendor\":\"Northwind Supply\",\"total_cents\":124950,\"currency\":\"USD\",\"due_date\":\"2026-12-15\"}"
+    ],
+    "escalate": [
+      "The total looks like $1,249.50 USD.",
+      "{\"vendor\":\"Northwind Supply\",\"total_cents\":124950,\"currency\":\"USD\"}",
+      "{\"vendor\":\"Northwind Supply\",\"total_cents\":124950,\"currency\":\"USD\",\"due_date\":\"2026-12-15\"}"
+    ]
+  }
+}

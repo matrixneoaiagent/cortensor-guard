@@ -1,0 +1,47 @@
+{
+  "id": "refund-math",
+  "title": "Compute a partial-refund amount with integer cents",
+  "prompt": "Compute the refund as JSON with exactly these keys: refund_cents (integer), currency (string), reason_code (string).\n\nOrder total: 8499 cents. Discount: 20%. Tax: 7%. Return: 2 of 5 items. Use integer cents and this formula: refund = round((total - discount) * (1 + tax) * (returned / items)). currency=USD, reason_code=partial_return.\n\nReturn only JSON.",
+  "validator": "arithmetic",
+  "expected": {
+    "required": ["refund_cents", "currency", "reason_code"],
+    "fields": {
+      "refund_cents": 2910,
+      "currency": "USD",
+      "reason_code": "partial_return"
+    },
+    "numbers": {
+      "refund_cents": {
+        "value": 2910,
+        "tolerance": 0
+      }
+    },
+    "types": {
+      "refund_cents": "int",
+      "currency": "str",
+      "reason_code": "str"
+    }
+  },
+  "rubric": "8499 * 0.8 = 6799.2; 6799.2 * 1.07 = 7275.144; 7275.144 * 0.4 = 2910.0576, which rounds to 2910 cents. Any other value is wrong.",
+  "primary_model": "qwen3:8b-gpu",
+  "escalation_model": "gemma3:27b-gpu",
+  "primary_attempts": 2,
+  "escalation_attempts": 1,
+  "mock_scenario": "escalate",
+  "tags": ["arithmetic", "finance"],
+  "notes": "Requires exact integer arithmetic; the primary model fails twice and the stronger model must recover.",
+  "mock": {
+    "success": [
+      "{\"refund_cents\":2910,\"currency\":\"USD\",\"reason_code\":\"partial_return\"}"
+    ],
+    "retry": [
+      "{\"refund_cents\":7275,\"currency\":\"USD\",\"reason_code\":\"partial_return\"}",
+      "{\"refund_cents\":2910,\"currency\":\"USD\",\"reason_code\":\"partial_return\"}"
+    ],
+    "escalate": [
+      "{\"refund_cents\":2910",
+      "{\"refund_cents\":2910,\"currency\":\"USD\"}",
+      "{\"refund_cents\":2910,\"currency\":\"USD\",\"reason_code\":\"partial_return\"}"
+    ]
+  }
+}

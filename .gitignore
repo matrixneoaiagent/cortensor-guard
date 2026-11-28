@@ -1,0 +1,26 @@
+# Local state
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets
+.env
+.openminion/agents.json
+.openminion/state/
+.openminion/*.db
+.openminion/**/*.db
+.openminion/**/*.sqlite
+.openminion/.openminion/
+
+# Generated receipts and logs
+runs/*.json
+runs/*.jsonl
+!runs/.gitkeep
+*.log
+
+# OS
+.DS_Store
