@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortensor Guard — verifiable inference routing</title>
+<meta name="description" content="Deterministic contracts, an OpenMinion semantic judge, retry, escalation and hash-signed receipts for Cortensor inference. Cortensor Hackathon #5 entry.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:title" content="Cortensor Guard — verifiable inference routing">
+<meta property="og:description" content="Deterministic checks → OpenMinion judge → repair / retry → escalation → signed receipt.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./poster.jpg">
+<link rel="icon" href="./logo.png">
+<style>
+  :root{
+    --bg:#070a0f; --panel:#0d131c; --panel2:#0a1017; --line:#1e2a3a;
+    --text:#e8eef7; --muted:#8d9ab3; --green:#7cf0b3; --blue:#7cb7ff;
+    --amber:#f5c451; --red:#ff8a97; --violet:#b9a4ff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--text);
+    font:15px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 8% -10%, #12222f 0%, transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, #14251f 0%, transparent 55%),
+      var(--bg);
+  }
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header{display:flex;align-items:center;gap:14px;padding:20px 0 8px}
+  .mark{width:40px;height:40px;border-radius:11px;box-shadow:0 0 30px rgba(110,231,183,.18)}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;letter-spacing:.4px}
+  nav{margin-left:auto;display:flex;gap:18px;font-size:13px}
+  nav a{color:var(--muted)}
+  nav a:hover{color:var(--text);text-decoration:none}
+  .hero{padding:34px 0 10px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}
+  .kicker{color:var(--amber);font:600 11.5px/1.4 var(--mono);letter-spacing:2px;text-transform:uppercase}
+  h1{font-size:46px;line-height:1.06;margin:12px 0 10px;letter-spacing:-1.2px}
+  h1 span{color:var(--green)}
+  .lede{font-size:17.5px;color:#c3d0e1;margin:0 0 18px;max-width:52ch}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .chip{border:1px solid var(--line);background:#0b131e;color:#9fb1c7;border-radius:999px;
+    padding:5px 11px;font:11px/1.4 var(--mono);letter-spacing:.6px;text-transform:uppercase}
+  .chip.hot{color:var(--amber);border-color:#4a3a15;background:#1d1809}
+  .chip.ok{color:var(--green);border-color:#1d4b3a;background:#0c1f18}
+  .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:10px 16px;
+    font-weight:600;font-size:14px;border:1px solid var(--line);background:#101927;color:var(--text)}
+  .btn.primary{background:linear-gradient(135deg,#7cf0b3,#60a5fa);color:#08110d;border:0}
+  .btn:hover{text-decoration:none;filter:brightness(1.06)}
+  .facts{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));padding:18px}
+  .facts h2{margin:0 0 12px;font:600 11px/1.4 var(--mono);letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+  .fact{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #16202e;font-size:13.5px}
+  .fact:first-of-type{border-top:0}
+  .fact b{font:600 14px/1.4 var(--mono);color:var(--green);white-space:nowrap}
+  .fact span{color:var(--muted)}
+  section{padding:34px 0 6px}
+  h2.sec{font-size:24px;margin:0 0 6px;letter-spacing:-.4px}
+  p.sub{color:var(--muted);margin:0 0 18px;max-width:80ch}
+  .video{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000;
+    box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+  .caption{display:flex;gap:12px;align-items:center;padding:10px 14px;background:var(--panel2);
+    border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .caption b{color:var(--text);font-weight:600}
+  .caption .mock{margin-left:auto;color:var(--amber);font:600 10.5px/1 var(--mono);letter-spacing:.8px;
+    border:1px solid #4a3a15;background:#1d1809;border-radius:999px;padding:5px 9px;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));padding:16px 18px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:13.5px}
+  .card code{color:#bcd3ea;background:#0a1420;border:1px solid #172335;border-radius:5px;padding:1px 5px;font-size:12px}
+  .tag{display:inline-block;margin-bottom:8px;font:600 10px/1 var(--mono);letter-spacing:1px;
+    padding:4px 7px;border-radius:5px;text-transform:uppercase}
+  .tag.ok{color:#08110d;background:var(--green)}
+  .tag.warn{color:#1d1405;background:var(--amber)}
+  .tag.bad{color:#22080c;background:var(--red)}
+  .tag.info{color:#07111f;background:var(--blue)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-top:1px solid #16202e;vertical-align:top}
+  th{background:#0c141f;color:var(--muted);font:600 11px/1.4 var(--mono);letter-spacing:.8px;text-transform:uppercase}
+  td code{font-size:12px;color:#bcd3ea}
+  pre{background:#080e16;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font:13px/1.65 var(--mono);color:#cfe0f2;margin:0}
+  pre .c{color:#6f8199}
+  pre .g{color:var(--green)}
+  .foot{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 46px;color:var(--muted);font-size:12.5px}
+  .foot b{color:var(--text)}
+  .links{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 16px}
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;gap:22px}
+    h1{font-size:36px}
+    .grid{grid-template-columns:1fr}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="mark" src="./logo.png" alt="Cortensor Guard logo">
+    <div class="brand">Cortensor Guard
+      <small>Verifiable inference routing · Cortensor Hackathon #5</small>
+    </div>
+    <nav>
+      <a href="#demo">Demo</a>
+      <a href="#numbers">Evidence</a>
+      <a href="#real">Real vs mocked</a>
+      <a href="#start">Quickstart</a>
+      <a href="https://github.com/matrixneoaiagent/cortensor-guard">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero" style="padding-top:26px">
+    <div>
+      <div class="kicker">Cortensor Hackathon #5 · DoraHacks 2418</div>
+      <h1>Cortensor <span>Guard</span></h1>
+      <p class="lede">A checkable workflow around Cortensor inference: deterministic contracts first,
+        an OpenMinion semantic judge second, then repair, retry, escalation — and a hash-signed
+        receipt for every run.</p>
+      <div class="chips">
+        <span class="chip hot">Mock inference by default</span>
+        <span class="chip ok">Live mode fails closed without a key</span>
+        <span class="chip">OpenMinion 0.1.24</span>
+        <span class="chip">Python 3.13</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#demo">▶ Watch the 82s demo</a>
+        <a class="btn" href="https://github.com/matrixneoaiagent/cortensor-guard">Source on GitHub</a>
+        <a class="btn" href="https://github.com/matrixneoaiagent/cortensor-guard/blob/main/SUBMISSION.md">Submission notes</a>
+      </div>
+    </div>
+    <aside class="facts">
+      <h2>At a glance</h2>
+      <div class="fact"><span>Offline tests</span><b>38 passed</b></div>
+      <div class="fact"><span>Recovery scenarios</span><b>3</b></div>
+      <div class="fact"><span>Receipts per demo</span><b>4</b></div>
+      <div class="fact"><span>Network calls in tests</span><b>0</b></div>
+      <div class="fact"><span>OpenMinion judge</span><b>0.1.24</b></div>
+      <div class="fact"><span>Live without a key</span><b>blocked</b></div>
+      <div class="fact"><span>Spend / stake</span><b>none</b></div>
+    </aside>
+  </section>
+
+  <section id="demo">
+    <h2 class="sec">Demo — 1:22, recorded from the real CLI and web UI</h2>
+    <p class="sub">Terminal text is the captured stdout of the commands shown; the web UI is the real
+      <code>python -m cortensor_guard serve</code> server in Chromium. No live inference is claimed.</p>
+    <div class="video">
+      <video controls preload="metadata" poster="./poster.jpg" width="1280" height="720">
+        <source src="./demo.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="./demo.mp4">Download demo.mp4</a>.
+      </video>
+      <div class="caption">
+        <b>Cortensor Guard</b> — pytest · OpenMinion judge · success / retry / escalation · blocked live · web UI
+        <span class="mock">MOCK CORTENSOR · LIVE BLOCKED</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <h2 class="sec">What the demo proves</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="tag ok">Success</span>
+        <h3>One attempt, contract and judge agree</h3>
+        <p>Invoice extraction passes exact fields, integer cents and ISO date; the judge adds a typed semantic
+          verdict. Receipt: <code>status=success</code>, <code>attempts=1</code>, SHA-256 hash.</p>
+      </div>
+      <div class="card">
+        <span class="tag warn">Retry</span>
+        <h3>Validator errors drive the repair prompt</h3>
+        <p>The first triage answer says <code>shipping</code>/<code>false</code>. The validator rejects it and the
+          second prompt carries the exact errors: <code>category must equal 'billing'</code>,
+          <code>needs_human must equal True</code>.</p>
+      </div>
+      <div class="card">
+        <span class="tag info">Escalation</span>
+        <h3>Stronger model after two failures</h3>
+        <p>Refund math fails twice on <code>qwen3:8b-gpu</code>; the guard escalates to
+          <code>gemma3:27b-gpu</code> and records <code>recovered_by=escalation</code>.</p>
+      </div>
+      <div class="card">
+        <span class="tag bad">Live blocked</span>
+        <h3>No key, no invented answer</h3>
+        <p>With no <code>CORTENSOR_API_KEY</code> the live Portal path returns
+          <code>status=blocked</code> with a signed receipt. It never silently falls back to the mock.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="real">
+    <h2 class="sec">Real vs mocked</h2>
+    <p class="sub">The demo is offline by design. Everything that touches a model or the network is labelled.</p>
+    <table>
+      <thead><tr><th>Layer</th><th>Default demo</th><th>Live</th></tr></thead>
+      <tbody>
+        <tr><td>Cortensor inference</td><td>Local mock of the documented Portal <code>/v1/chat/completions</code>, gateway <code>/v1/completions</code> and router <code>/api/v3/completions/{session_id}</code> shapes</td><td>Portal or direct router, requires <code>CORTENSOR_API_KEY</code></td></tr>
+        <tr><td>Semantic judge</td><td>Deterministic MockJudge; a real OpenMinion 0.1.24 run is shown and labelled</td><td>OpenMinion agent via OpenAI-compatible, Ollama, Cortensor Portal or router profile</td></tr>
+        <tr><td>Receipts</td><td>Real files + SHA-256 hashes, written to <code>runs/</code></td><td>Same; <code>blocked</code> when credentials are missing</td></tr>
+        <tr><td>Cost</td><td>Labelled local estimate</td><td>Labelled local estimate — not Cortensor billing</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="start">
+    <h2 class="sec">Quickstart</h2>
+    <pre><span class="c"># python 3.12+</span>
+git clone https://github.com/matrixneoaiagent/cortensor-guard
+cd cortensor-guard
+python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -e ".[dev]"
+
+pytest -q                      <span class="g"># 38 passed</span>
+python -m cortensor_guard demo <span class="c"># 4 signed receipts</span>
+python -m cortensor_guard serve --port 8088   <span class="c"># web UI</span></pre>
+    <div class="links" style="margin-top:16px">
+      <a href="https://github.com/matrixneoaiagent/cortensor-guard/blob/main/README.md">README</a>
+      <a href="https://github.com/matrixneoaiagent/cortensor-guard/blob/main/BUILDING_BLOCKS.md">Building Blocks findings</a>
+      <a href="https://github.com/matrixneoaiagent/cortensor-guard/blob/main/SUBMISSION.md">Submission</a>
+      <a href="https://github.com/matrixneoaiagent/cortensor-guard/blob/main/AI_USAGE.md">AI usage</a>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>Cortensor Guard</b> — MIT licensed. Built for Cortensor Hackathon #5 (DoraHacks 2418).
+    Default inference is a local mock; live mode needs <code>CORTENSOR_API_KEY</code> and refuses to fake
+    a result without it. No spending, staking, token purchase or wallet keys were used.
+  </div>
+</div>
+</body>
+</html>

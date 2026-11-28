@@ -5,10 +5,14 @@
 **Hackathon:** Cortensor Hackathon #5, builder round for Cortensor Mainnet Full Alpha.
 **Deadline:** 2026-12-19 07:59 UTC (2026-12-18 Pacific).
 **Prize pool:** $1,150 in `$COR` equivalent — 1st $500, 2nd $300, 3rd $200, 4th $100, 5th $50. 50% liquid, 50% in a one-month Cortensor staking lock.
-**Status:** code, tests, demo, web UI and documents are ready. Two external
-items remain: publish the public repo, record the 1–5 minute video, and find
-the dedicated Hackathon #5 submission repository (not published as of
-2026-11-28).
+**Status:** code, 38 tests, demo video, web UI and documents are public.
+The build is submitted on DoraHacks. The organizers' dedicated PR repository is
+still not published (`github.com/openminion/hackathon-5` is 404), so the PR
+cannot be opened; the DoraHacks build is the submission of record.
+
+**Public repo:** <https://github.com/matrixneoaiagent/cortensor-guard>
+**Demo video (1:22):** <https://matrixneoaiagent.github.io/cortensor-guard/>
+**GitHub Pages:** <https://matrixneoaiagent.github.io/cortensor-guard/>
 
 ---
 
@@ -57,9 +61,9 @@ the form has exactly these labels.
 | Project name | **Cortensor Guard** |
 | Tagline | **Verifiable inference routing for Cortensor: deterministic checks, retry, escalation and auditable receipts.** |
 | Track / category | Agentic applications · OpenMinion SDK |
-| GitHub repository | `https://github.com/<your-org>/cortensor-guard` — **fill after publishing; do not invent** |
-| Demo video | `https://...` — 1–5 minutes, public (YouTube/Drive/Loom) |
-| Live demo / UI | optional screenshot or short clip of `python -m cortensor_guard serve` |
+| GitHub repository | `https://github.com/matrixneoaiagent/cortensor-guard` |
+| Demo video | `https://matrixneoaiagent.github.io/cortensor-guard/` (`docs/demo.mp4`, 1:22, MP4 H.264) |
+| Live demo / UI | `https://matrixneoaiagent.github.io/cortensor-guard/` — landing page with the demo; the UI itself runs locally (`serve --port 8088`) |
 | Built with | Python 3.12+, OpenMinion 0.1.24, Cortensor Portal / direct-router HTTP API, standard-library HTTP server, pytest |
 | Team | one builder; designate one payout recipient if selected |
 | Contact | DoraHacks account / Discord |
@@ -112,11 +116,11 @@ the form has exactly these labels.
 
 | Requirement | Where |
 |---|---|
-| Public source repository | **TODO:** publish this repo; no remote is configured in this workspace |
+| Public source repository | <https://github.com/matrixneoaiagent/cortensor-guard> |
 | README with setup and run instructions | `README.md` |
 | Short explanation of the OpenMinion SDK workflow | `README.md` § OpenMinion integration; `BUILDING_BLOCKS.md` |
 | One working example | `python -m cortensor_guard demo`; `tasks/*.json`; `runs/*.json` |
-| 1–5 minute demo video | **TODO:** record from the shot list below |
+| 1–5 minute demo video | <https://matrixneoaiagent.github.io/cortensor-guard/> — `docs/demo.mp4` |
 | Building Blocks Tested note | `BUILDING_BLOCKS.md` § 1–3 |
 | What We Learned note with actionable feedback | `BUILDING_BLOCKS.md` § 2 and § 4 |
 | Bug report + substantive fix PR (optional bonus) | Not filed. Candidates in `BUILDING_BLOCKS.md` § 5. Needs team acknowledgment first. |
@@ -124,6 +128,10 @@ the form has exactly these labels.
 Submission mechanics from the page: "Link your public project and submission
 materials in a pull request to the dedicated Hackathon #5 repository. The
 repository URL will be added before kickoff."
+
+Because that repository is still 404, the entry is submitted as a DoraHacks
+Build on the hackathon page (track: the single builder track offered in the
+form). The Build links the public repo and the video above."
 
 **Blocker:** as of 2026-11-28 the URL is still not on the DoraHacks page or the
 GitBook, and searches of the `openminion` and `cortensor` GitHub orgs do not
@@ -207,12 +215,15 @@ No spending, deposit, staking, wallet keys or mainnet deployment.
 
 ## 6. Blockers and conditions
 
-1. **Dedicated submission repo missing.** Confirm in Discord/with the team.
-   Without it the PR cannot be opened.
-2. **Public repo not published.** This workspace has no remote; do not invent a
-   GitHub URL. The orchestrator/user must create the public repo and push.
-3. **Video not recorded.** Shot list above; requires a human voice/screen
-   recording.
+1. **Dedicated submission repo missing.** `github.com/openminion/hackathon-5`
+   returns 404 and the hackathon page still says the URL will be added. The
+   Build is submitted through the DoraHacks hackathon page instead; if the PR
+   target appears, the package below is ready.
+2. **Public repo published.** <https://github.com/matrixneoaiagent/cortensor-guard>
+   (MIT, `main`).
+3. **Video recorded and published.** `docs/demo.mp4` (1:22, 1280×720 H.264)
+   embedded on GitHub Pages. Terminal text in it is captured stdout, labelled
+   as replayed; the UI runs are real.
 4. **No live Cortensor key.** The demo is mock, explicitly labelled. Live mode
    is implemented but not executed here. If a key is provided, run
    `--mode portal` once and replace the "not executed" line in the README with

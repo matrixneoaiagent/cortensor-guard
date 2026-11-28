@@ -4,6 +4,10 @@
 
 Submission for **Cortensor Hackathon #5** (DoraHacks id `2418`), the builder round for Cortensor Mainnet Full Alpha.
 
+**Repo:** <https://github.com/matrixneoaiagent/cortensor-guard> ·
+**Demo video (1:22):** <https://matrixneoaiagent.github.io/cortensor-guard/> ·
+**Landing page:** <https://matrixneoaiagent.github.io/cortensor-guard/>
+
 > Default demo status: **mock Cortensor, deterministic judge, no network spend.**
 > A real OpenMinion model-backed judge run is included and labelled. Live
 > Cortensor inference is **wired but not executed** here because no
@@ -38,7 +42,8 @@ failed contract into a pass.
 ## Quickstart
 
 ```bash
-cd /tmp/opencode/cortensor
+git clone https://github.com/matrixneoaiagent/cortensor-guard
+cd cortensor-guard
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
@@ -73,6 +78,19 @@ Web UI with run log, metrics and receipt inspection:
 python -m cortensor_guard serve --port 8088
 # open http://127.0.0.1:8088
 ```
+
+Readable one-screen trace of the same four receipts:
+
+```bash
+python -m cortensor_guard demo | python3 scripts/receipt_summary.py
+```
+
+**Demo video (1:22, 1280×720 H.264):**
+<https://matrixneoaiagent.github.io/cortensor-guard/> — shows `pytest -q`,
+the real OpenMinion judge receipt, success / retry / escalation, the
+`blocked` live receipt and the web UI. The recorder is
+[`docs/record_demo.py`](docs/record_demo.py); the terminal text in it is
+captured stdout, labelled as replayed.
 
 ---
 
@@ -378,15 +396,18 @@ scripts/run_demo.sh    one-command demo
 
 ## Limitations and blockers
 
-1. **Submission repository URL is not published.** The hackathon page still
+1. **The organizers' PR repository is still not published.** The hackathon page
    says the dedicated Hackathon #5 repository "will be added before kickoff",
    but kickoff was 2026-10-16. Searches of the `openminion` and `cortensor`
-   GitHub orgs on 2026-11-28 found no `hackathon-5` repository. This must be
-   confirmed with the team/Discord before a PR can be opened.
+   GitHub orgs on 2026-11-28 found no `hackathon-5` repository
+   (`github.com/openminion/hackathon-5` is 404). The build is therefore
+   submitted through the DoraHacks hackathon page; if a PR target appears, the
+   same material applies.
 2. **No live Cortensor call was made.** The Portal gateway is reachable
    (`/health` 200) but `/v1/models` and completions require an API key. No key
    is available here. The mock is labelled everywhere; the live adapter is
-   implemented against the docs.
+   implemented against the docs and returns a signed `blocked` receipt
+   without a key.
 3. **No direct router was run.** A router needs `cortensord`, IPFS, node keys
    and a dashboard-created session; that hardware/setup is not present.
 4. **Payout risk is real.** 50% of any prize is locked for one month in `$COR`;
