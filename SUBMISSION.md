@@ -13,6 +13,8 @@ cannot be opened; the DoraHacks build is the submission of record.
 **Public repo:** <https://github.com/matrixneoaiagent/cortensor-guard>
 **Demo video (1:22):** <https://matrixneoaiagent.github.io/cortensor-guard/>
 **GitHub Pages:** <https://matrixneoaiagent.github.io/cortensor-guard/>
+**DoraHacks Build:** <https://dorahacks.io/buidl/52266>
+**Hackathon entry:** id `58057` · track **Default Track** · status *under review* · submitted `2026-11-28T09:35:10Z`
 
 ---
 
@@ -238,3 +240,23 @@ No spending, deposit, staking, wallet keys or mainnet deployment.
 No fabricated addresses, receipts, balances or platform responses are used in
 this submission. The mock is labelled everywhere and the live path refuses to
 run without credentials.
+
+---
+
+## 7. Submission record (2026-11-28)
+
+The DoraHacks "Create Build" dialog did not respond, so the Build was created
+through the site's own API from the logged-in browser session, then submitted
+through the hackathon page.
+
+| Step | Result |
+|---|---|
+| Logo upload `POST /api/v1/hackers/files/public` (field `datafile`) | `201`, `https://cdn.dorahacks.io/static/files/1a2217d768838db71da956b4346b0e3f.png` |
+| Build `POST /api/v1/hub/buidls` | `201`, build id **52266**, `tech_trees=[3]`, `review_status=1` |
+| Hackathon registration | success ("You have successfully registered for Cortensor Hackathon #5") |
+| Submit for Review (Build selected, teammates **No**, terms ticked) | modal text: **"Build Submitted!"** — "Your Build Cortensor Guard has been submitted to hackathon Cortensor Hackathon #5 and is now under review." |
+| `GET /api/v1/hub/hackathons/2418/buidls/me` | 1 result: entry id **58057**, track **Default Track** (4697), `status=0`, submitted `2026-11-28T09:35:10Z` |
+
+The Build page is <https://dorahacks.io/buidl/52266>. The entry has no
+organizer track choices beyond "Default Track"; that is the value the API
+returns.

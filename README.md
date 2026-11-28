@@ -6,7 +6,7 @@ Submission for **Cortensor Hackathon #5** (DoraHacks id `2418`), the builder rou
 
 **Repo:** <https://github.com/matrixneoaiagent/cortensor-guard> ·
 **Demo video (1:22):** <https://matrixneoaiagent.github.io/cortensor-guard/> ·
-**Landing page:** <https://matrixneoaiagent.github.io/cortensor-guard/>
+**DoraHacks build:** <https://dorahacks.io/buidl/52266>
 
 > Default demo status: **mock Cortensor, deterministic judge, no network spend.**
 > A real OpenMinion model-backed judge run is included and labelled. Live
