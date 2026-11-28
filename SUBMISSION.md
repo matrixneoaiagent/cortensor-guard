@@ -13,7 +13,7 @@ cannot be opened; the DoraHacks build is the submission of record.
 **Public repo:** <https://github.com/matrixneoaiagent/cortensor-guard>
 **Demo video (1:22):** <https://matrixneoaiagent.github.io/cortensor-guard/>
 **GitHub Pages:** <https://matrixneoaiagent.github.io/cortensor-guard/>
-**DoraHacks Build:** <https://dorahacks.io/buidl/52266>
+**DoraHacks Build:** <https://dorahacks.io/build/52266>
 **Hackathon entry:** id `58057` · track **Default Track** · status *under review* · submitted `2026-11-28T09:35:10Z`
 
 ---
@@ -257,6 +257,6 @@ through the hackathon page.
 | Submit for Review (Build selected, teammates **No**, terms ticked) | modal text: **"Build Submitted!"** — "Your Build Cortensor Guard has been submitted to hackathon Cortensor Hackathon #5 and is now under review." |
 | `GET /api/v1/hub/hackathons/2418/buidls/me` | 1 result: entry id **58057**, track **Default Track** (4697), `status=0`, submitted `2026-11-28T09:35:10Z` |
 
-The Build page is <https://dorahacks.io/buidl/52266>. The entry has no
+The Build page is <https://dorahacks.io/build/52266>. The entry has no
 organizer track choices beyond "Default Track"; that is the value the API
 returns.
